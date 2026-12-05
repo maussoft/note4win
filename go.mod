@@ -1,4 +1,4 @@
-module github.com/mevdschee/note4win
+module github.com/maussoft/note4win
 
 go 1.27.3
 

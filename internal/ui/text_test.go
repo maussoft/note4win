@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/mevdschee/note4win/internal/doc"
+	"github.com/maussoft/note4win/internal/doc"
 )
 
 func TestHeaderParts(t *testing.T) {

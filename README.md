@@ -134,7 +134,7 @@ Limits to know about:
 ## Install
 
 Download `note4win-<version>-amd64.msi` from the
-[releases](https://github.com/mevdschee/note4win/releases) and run it. It
+[releases](https://github.com/maussoft/note4win/releases) and run it. It
 installs `note4win.exe` in `%LOCALAPPDATA%\Programs\note4win` and adds a
 "note4win" shortcut to the Start menu. It installs for the current user only,
 so it does not need admin rights. Newer versions replace older ones. The
