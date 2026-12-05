@@ -7,7 +7,7 @@
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="note4win" Language="1033" Version="$(var.Version)"
-           Manufacturer="Maurits van der Schee" UpgradeCode="6F2B9C1E-8D47-4A53-9E0B-3C1D5A7F4E82">
+           Manufacturer="Maussoft B.V." UpgradeCode="6F2B9C1E-8D47-4A53-9E0B-3C1D5A7F4E82">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
              Description="note4win $(var.Version)" Comments="Notepad for Windows that opens huge files"/>
     <Media Id="1" Cabinet="note4win.cab" EmbedCab="yes"/>
