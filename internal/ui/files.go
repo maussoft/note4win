@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/maussoft/note4win/internal/diag"
 	"github.com/maussoft/note4win/internal/doc"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/win"
@@ -108,6 +109,7 @@ func (a *App) openThen(path string, then func()) {
 // bytes of the file as they are. With wait set a large file is not loaded
 // in the background: done is called before load returns.
 func (a *App) load(path string, binary, wait bool, done func(*doc.Doc, *doc.File, doc.Encoding)) {
+	logged := diag.File("open", path)
 	read := doc.Load
 	if binary {
 		read = doc.LoadRaw
@@ -117,6 +119,7 @@ func (a *App) load(path string, binary, wait bool, done func(*doc.Doc, *doc.File
 		err = &os.PathError{Op: "open", Path: path, Err: windows.ERROR_ACCESS_DENIED}
 	}
 	if err != nil {
+		logged(err)
 		a.fileError("open", path, err)
 		return
 	}
@@ -125,11 +128,13 @@ func (a *App) load(path string, binary, wait bool, done func(*doc.Doc, *doc.File
 		f, err := doc.Open(path)
 		if err != nil {
 			restore()
+			logged(err)
 			a.fileError("open", path, err)
 			return
 		}
 		d, enc := read(f.Data, !f.Mapped, nil, nil)
 		restore()
+		logged(nil)
 		done(d, f, enc)
 		return
 	}
@@ -164,11 +169,13 @@ func (a *App) load(path string, binary, wait bool, done func(*doc.Doc, *doc.File
 			switch {
 			case err != nil:
 				a.update()
+				logged(err)
 				a.fileError("open", path, err)
 			case d == nil: // cancelled by closing the window
 				f.Close()
 				a.wnd.Hwnd().PostMessage(co.WM_CLOSE, 0, 0)
 			default:
+				logged(nil)
 				done(d, f, enc)
 			}
 		})
@@ -240,6 +247,7 @@ func (a *App) saveAs() bool {
 // In binary mode the document is the bytes of the file, which are written
 // as they are; enc is then only what the text mode would read them as.
 func (a *App) write(path string, enc doc.Encoding) bool {
+	logged := diag.File("save", path)
 	d := a.ed.Doc()
 	as := enc
 	if a.binary {
@@ -256,9 +264,11 @@ func (a *App) write(path string, enc doc.Encoding) bool {
 			}
 		}
 		if err != nil {
+			logged(err)
 			a.fileError("save", path, err)
 			return false
 		}
+		logged(nil)
 		d.SetSaved()
 		a.path, a.enc = path, enc
 		a.update()
@@ -278,6 +288,7 @@ func (a *App) write(path string, enc doc.Encoding) bool {
 		}
 	}
 	if err != nil {
+		logged(err)
 		a.fileError("save", path, err)
 		return false
 	}
@@ -286,8 +297,11 @@ func (a *App) write(path string, enc doc.Encoding) bool {
 	sameText := a.binary || enc == a.enc || (enc != doc.ANSI && a.enc != doc.ANSI)
 	a.setDoc(doc.New(nil, nil, nil), nil, a.path, a.enc)
 	if err := replaceFile(tmp, path); err != nil {
+		logged(err)
 		a.fileError("save", path, err)
 		path = tmp // the text is still there
+	} else {
+		logged(nil)
 	}
 	a.load(path, a.binary, true, func(nd *doc.Doc, nf *doc.File, _ doc.Encoding) {
 		a.setDoc(nd, nf, path, enc)

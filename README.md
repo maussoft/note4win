@@ -174,6 +174,10 @@ Settings (font, word wrap, status bar, window position and page setup) are in
 `%APPDATA%\note4win\settings.json`. The only network access is the update check
 you start yourself.
 
+note4win keeps no log. When you record a problem in bugs4win, note4win sends to
+it what you do and what it does, with pictures of its windows, until you stop the
+recording. What you type in password boxes is left out.
+
 ## Build (on Linux)
 
 Install the tools once:
