@@ -41,11 +41,16 @@ func main() {
 // parseArgs reads the command line like Notepad: an optional file, "/p" to
 // print it, and "/a" and "/w" (ANSI and Unicode), which are accepted and
 // ignored because the encoding is detected. "/b" is not Notepad's: it starts
-// in binary mode.
+// in binary mode. "--demo" is for screenshots: it opens with a text that is
+// made up.
 func parseArgs(args []string) ui.Options {
 	var opts ui.Options
 	var words []string
 	for _, arg := range args {
+		if opts.Path == "" && len(words) == 0 && (arg == "--demo" || arg == "/demo") {
+			opts.Demo = true
+			continue
+		}
 		if len(arg) == 2 && (arg[0] == '/' || arg[0] == '-') && opts.Path == "" && len(words) == 0 {
 			switch strings.ToLower(arg[1:]) {
 			case "p":

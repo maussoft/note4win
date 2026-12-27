@@ -77,6 +77,7 @@ type App struct {
 	menu    win.HMENU
 	cfg     *config.Settings
 	cfgDir  string
+	demo    bool // keep no settings, see demo.go
 	version string
 
 	path string // empty for a new document
@@ -104,13 +105,17 @@ type Options struct {
 	Path   string // file to open
 	Print  bool   // print it and exit
 	Binary bool   // start in binary mode
+	Demo   bool   // open with a text that is made up, and keep no settings
 }
 
 // Run shows the main window and returns the exit code.
 func Run(version string, opts Options) int {
-	a := &App{version: version, enc: doc.UTF8, stop: new(atomic.Bool)}
-	a.cfgDir, _ = config.Dir()
-	a.cfg = config.Load(a.cfgDir)
+	a := &App{version: version, demo: opts.Demo, enc: doc.UTF8, stop: new(atomic.Bool)}
+	a.cfg = config.Default()
+	if !a.demo {
+		a.cfgDir, _ = config.Dir()
+		a.cfg = config.Load(a.cfgDir)
+	}
 	a.find.matchCase, a.find.wrapAround, a.find.down = a.cfg.MatchCase, a.cfg.WrapAround, true
 	initTheme()
 
@@ -395,6 +400,10 @@ const wmStart = co.WM(wmUser + 100)
 
 // start handles the command line.
 func (a *App) start(opts Options) {
+	if opts.Demo {
+		a.openDemo(opts.Binary)
+		return
+	}
 	if opts.Binary {
 		a.setBinary(true)
 	}
@@ -503,6 +512,9 @@ func (a *App) showCommand() co.SW {
 }
 
 func (a *App) saveSettings() {
+	if a.demo {
+		return
+	}
 	h := a.wnd.Hwnd()
 	if wp, err := h.GetWindowPlacement(); err == nil {
 		rc := wp.RcNormalPosition
